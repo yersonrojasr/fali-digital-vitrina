@@ -10,13 +10,15 @@ type ScrollPreviewProps = {
   name: string
   layout: ThumbnailLayout
   className?: string
+  eager?: boolean
   children?: ReactNode
 }
 
-export function ScrollPreview({ src, name, layout, className, children }: ScrollPreviewProps) {
+export function ScrollPreview({ src, name, layout, className, eager = false, children }: ScrollPreviewProps) {
   const container = useRef<HTMLDivElement>(null)
   const image = useRef<HTMLImageElement>(null)
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
 
   useEffect(() => {
     const box = container.current
@@ -44,14 +46,24 @@ export function ScrollPreview({ src, name, layout, className, children }: Scroll
       className={cn('relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-slate-100', className)}
     >
       {failedSrc !== src ? (
-        <img
-          ref={image}
-          src={src}
-          alt={`Vista previa de ${name}`}
-          loading="lazy"
-          onError={() => setFailedSrc(src)}
-          className="scroll-preview__image block min-h-full w-full object-cover object-top"
-        />
+        <>
+          {loadedSrc !== src && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 animate-pulse bg-gradient-to-br from-slate-100 via-slate-200 to-slate-100 motion-reduce:animate-none"
+            />
+          )}
+          <img
+            ref={image}
+            src={src}
+            alt={`Vista previa de ${name}`}
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+            onLoad={() => setLoadedSrc(src)}
+            onError={() => setFailedSrc(src)}
+            className="scroll-preview__image block min-h-full w-full object-cover object-top"
+          />
+        </>
       ) : (
         <div className="flex h-full items-center justify-center bg-gradient-to-br from-slate-100 via-white to-blue-50 p-3">
           <div className="w-full max-w-[92%]">

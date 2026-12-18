@@ -163,6 +163,7 @@ export function HeroSection() {
                       src={category.previewImage}
                       name={category.name}
                       layout={category.thumbnail}
+                      eager
                     />
                     <span className="truncate text-[11px] leading-snug font-medium text-slate-300">
                       {category.name}
